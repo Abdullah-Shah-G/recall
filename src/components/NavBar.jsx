@@ -1,6 +1,5 @@
 import { useSelector } from "react-redux";
 import { NavLink } from "react-router-dom";
-import { NoteMark } from "./icons";
 
 const navLinkClass = ({ isActive }) =>
   [
@@ -18,7 +17,6 @@ const NavBar = () => {
     <header className="sticky top-0 z-40 border-b border-line bg-page/85 backdrop-blur-md">
       <div className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between px-4 sm:px-8">
         <NavLink to="/" className="flex items-center gap-2 sm:gap-2.5" aria-label="Paste Notes home">
-          <NoteMark className="size-7 text-accent" />
           <span className="font-display text-[21px] leading-none tracking-tight sm:text-[26px]">
             Paste Notes
           </span>

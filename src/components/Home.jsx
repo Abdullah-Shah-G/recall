@@ -2,7 +2,6 @@ import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useSearchParams } from "react-router-dom";
 import { addToPastes, updateToPastes } from "../redux/pasteSlice";
-import { PencilIcon, PlusIcon } from "./icons";
 
 const Editor = ({ paste, requestedPasteId, onDone }) => {
   const dispatch = useDispatch();
@@ -91,7 +90,6 @@ const Editor = ({ paste, requestedPasteId, onDone }) => {
               </button>
             )}
             <button type="submit" className="btn btn-primary" disabled={!canSave}>
-              {isEditing ? <PencilIcon /> : <PlusIcon />}
               {isEditing ? "Update paste" : "Save paste"}
             </button>
           </div>

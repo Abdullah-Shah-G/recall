@@ -4,14 +4,6 @@ import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 import { removeFromPastes } from "../redux/pasteSlice";
 import { formatDate } from "../utils/formatDate";
-import {
-  CopyIcon,
-  PencilIcon,
-  PlusIcon,
-  SearchIcon,
-  ShareIcon,
-  TrashIcon,
-} from "./icons";
 
 function previewOf(content) {
   return (content ?? "").replace(/\s+/g, " ").trim();
@@ -89,7 +81,6 @@ const Paste = () => {
           </p>
         </div>
         <Link to="/" className="btn btn-primary self-start sm:self-auto">
-          <PlusIcon />
           New paste
         </Link>
       </div>
@@ -97,14 +88,13 @@ const Paste = () => {
       {pastes.length > 0 && (
         <div className="mt-8 w-full max-w-md">
           <div className="relative">
-            <SearchIcon className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted" />
             <label htmlFor="paste-search" className="sr-only">
               Search pastes
             </label>
             <input
               id="paste-search"
               type="search"
-              className="field field-search"
+              className="field"
               placeholder="Search pastes"
               value={searchTerm}
               onChange={(event) => setSearchTerm(event.target.value)}
@@ -142,40 +132,29 @@ const Paste = () => {
               </div>
 
               <div className="flex items-center gap-1 sm:opacity-70 sm:transition-opacity sm:group-focus-within:opacity-100 sm:group-hover:opacity-100">
-                <Link
-                  to={`/?pasteId=${paste._id}`}
-                  className="icon-btn"
-                  title="Edit paste"
-                  aria-label={`Edit ${paste.title || "untitled paste"}`}
-                >
-                  <PencilIcon />
+                <Link to={`/?pasteId=${paste._id}`} className="btn btn-quiet">
+                  Edit
                 </Link>
                 <button
                   type="button"
-                  className="icon-btn"
-                  title="Copy content"
-                  aria-label={`Copy ${paste.title || "untitled paste"}`}
+                  className="btn btn-quiet"
                   onClick={() => handleCopy(paste)}
                 >
-                  <CopyIcon />
+                  Copy
                 </button>
                 <button
                   type="button"
-                  className="icon-btn"
-                  title="Share paste"
-                  aria-label={`Share ${paste.title || "untitled paste"}`}
+                  className="btn btn-quiet"
                   onClick={() => handleShare(paste)}
                 >
-                  <ShareIcon />
+                  Share
                 </button>
                 <button
                   type="button"
-                  className="icon-btn icon-btn-danger"
-                  title="Delete paste"
-                  aria-label={`Delete ${paste.title || "untitled paste"}`}
+                  className="btn btn-quiet"
                   onClick={() => handleDelete(paste)}
                 >
-                  <TrashIcon />
+                  Delete
                 </button>
               </div>
             </article>
@@ -188,7 +167,6 @@ const Paste = () => {
             Save a snippet, a link, or a thought and it will show up here.
           </p>
           <Link to="/" className="btn btn-primary mt-6">
-            <PlusIcon />
             Write your first paste
           </Link>
         </div>

@@ -2,7 +2,6 @@ import toast from "react-hot-toast";
 import { useSelector } from "react-redux";
 import { Link, useParams } from "react-router-dom";
 import { formatDate } from "../utils/formatDate";
-import { ArrowLeftIcon, CopyIcon, PencilIcon } from "./icons";
 
 const ViewPaste = () => {
   const { id } = useParams();
@@ -29,7 +28,6 @@ const ViewPaste = () => {
           It may have been deleted, or the link might be wrong.
         </p>
         <Link to="/pastes" className="btn btn-secondary mt-7">
-          <ArrowLeftIcon />
           Back to the library
         </Link>
       </div>
@@ -43,16 +41,13 @@ const ViewPaste = () => {
           to="/pastes"
           className="inline-flex items-center gap-2 text-sm font-medium text-muted transition-colors hover:text-ink"
         >
-          <ArrowLeftIcon />
           All pastes
         </Link>
         <div className="flex items-center gap-2">
           <button type="button" className="btn btn-secondary" onClick={handleCopy}>
-            <CopyIcon />
             Copy
           </button>
           <Link to={`/?pasteId=${paste._id}`} className="btn btn-secondary">
-            <PencilIcon />
             Edit
           </Link>
         </div>
