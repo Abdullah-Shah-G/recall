@@ -3,7 +3,7 @@ import { NavLink } from "react-router-dom";
 
 const navLinkClass = ({ isActive }) =>
   [
-    "relative py-2 text-sm font-medium transition-colors",
+    "relative py-2 text-[13px] font-medium transition-colors sm:text-sm",
     "after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:rounded-full after:bg-accent after:transition-opacity",
     isActive
       ? "text-ink after:opacity-100"
@@ -22,7 +22,7 @@ const NavBar = () => {
           </span>
         </NavLink>
 
-        <nav className="flex items-center gap-4 sm:gap-7" aria-label="Main">
+        <nav className="flex items-center gap-3 sm:gap-6" aria-label="Main">
           <NavLink to="/" end className={navLinkClass}>
             New paste
           </NavLink>
@@ -33,6 +33,12 @@ const NavBar = () => {
                 {pasteCount}
               </span>
             )}
+          </NavLink>
+          <NavLink to="/ask" className={navLinkClass}>
+            Ask
+          </NavLink>
+          <NavLink to="/settings" className={navLinkClass}>
+            Settings
           </NavLink>
         </nav>
       </div>
