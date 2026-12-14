@@ -1,16 +1,74 @@
-# React + Vite
+# Recall
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A quiet place to keep the snippets, links, and thoughts worth keeping — and, soon,
+to ask for them back in plain language.
 
-Currently, two official plugins are available:
+Recall is a work in progress. The notes library is complete and usable today.
+**Ask-your-notes** — semantic search that answers questions and cites the exact
+note behind each answer — is the next milestone.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## What works today
 
-## React Compiler
+- Write and edit a note with a title and body.
+- Browse notes newest-first in a library.
+- Search across titles and content.
+- Copy, share (Web Share with a clipboard fallback), and delete.
+- Light and dark themes that follow your OS setting.
+- Everything persists in `localStorage` — no account, no server, nothing leaves
+  the browser.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Stack
 
-## Expanding the ESLint configuration
+- React 19 + Vite 8
+- Redux Toolkit
+- React Router 7
+- Tailwind CSS v4, with design tokens in `src/index.css`
+- Instrument Serif / Instrument Sans
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Run it
+
+```bash
+npm install
+npm run dev
+```
+
+Open the URL Vite prints. Other scripts:
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Dev server with hot reload |
+| `npm run build` | Production build into `dist/` |
+| `npm run preview` | Serve the built `dist/` |
+| `npm run lint` | ESLint (flat config) |
+
+## Project structure
+
+```text
+src/
+  App.jsx                routes
+  components/
+    Layout.jsx           nav, main column, footer
+    NavBar.jsx           wordmark + navigation
+    Home.jsx             note editor (create + edit)
+    Paste.jsx            library list, search, actions
+    ViewPaste.jsx        single note view
+  redux/pasteSlice.js    state + localStorage writes
+  index.css              design tokens and component classes
+  utils/formatDate.js
+```
+
+## Roadmap
+
+- [x] Notes library: create, edit, search, copy, share, delete
+- [x] Rename from Paste Notes to Recall
+- [ ] Ask-your-notes: semantic search with citations
+- [ ] Streaming answers, token/latency logging, model fallback
+- [ ] Eval harness with recorded fixtures
+- [ ] Tests + CI
+- [ ] Public demo
+
+## Data and privacy
+
+Notes live in `localStorage` under the `pastes` key. The key keeps its original
+name on purpose, so notes saved before the rename survive. Clearing site data
+deletes them.

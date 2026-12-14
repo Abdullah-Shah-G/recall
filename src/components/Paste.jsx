@@ -44,7 +44,7 @@ const Paste = () => {
     try {
       if (navigator.share) {
         await navigator.share({
-          title: paste.title || "Paste Notes",
+          title: paste.title || "Recall",
           text: (paste.content ?? "").slice(0, 140),
           url,
         });

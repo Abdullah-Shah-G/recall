@@ -1,6 +1,8 @@
 # AGENTS.md
 
-Single-page paste/notes app: React 19 + Vite 8, plain JavaScript, no backend, no tests. All data lives in `localStorage`. `README.md` is the stock Vite template and is not project documentation.
+Recall — single-page notes app: React 19 + Vite 8, plain JavaScript, no backend, no tests. All data lives in `localStorage`. `README.md` is the project documentation; keep it current as features land.
+
+Planned next: semantic search and ask-your-notes with citations. See the README roadmap and the root `TODO.md`.
 
 ## Commands
 
@@ -28,7 +30,7 @@ Single-page paste/notes app: React 19 + Vite 8, plain JavaScript, no backend, no
 - Every reducer mutation writes `localStorage["pastes"]` itself and fires its toast. There is no redux-persist, middleware, or thunk — keep that pattern for new mutations.
 - Storage order is oldest-first (appended); `Paste.jsx` reverses it so the UI shows newest first.
 - Paste shape: `{ _id, title, content, createdAt }`. IDs come from `Date.now().toString(36)`; editing preserves `createdAt`; dates render through `src/utils/formatDate.js`.
-- Icons are hand-written SVGs in `src/components/icons.jsx`; no icon dependency.
+- No icon dependency; the current UI uses text controls only. The old `icons.jsx` set was removed in `6ec450b`.
 - Library Share uses Web Share when available and falls back to copying the link; delete uses `window.confirm`.
 
 ## Conventions
