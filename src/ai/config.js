@@ -4,6 +4,7 @@ export const INDEX_DB_NAME = "recall-index";
 export const DEFAULT_AI_SETTINGS = {
   baseUrl: "https://api.groq.com/openai/v1",
   model: "openai/gpt-oss-120b",
+  fallbackModel: "openai/gpt-oss-20b",
   apiKey: "",
 };
 
@@ -26,6 +27,10 @@ export function readAiSettings() {
         typeof stored.model === "string" && stored.model.trim()
           ? stored.model.trim()
           : DEFAULT_AI_SETTINGS.model,
+      fallbackModel:
+        typeof stored.fallbackModel === "string"
+          ? stored.fallbackModel.trim()
+          : DEFAULT_AI_SETTINGS.fallbackModel,
     };
   } catch {
     return { ...DEFAULT_AI_SETTINGS };
@@ -37,6 +42,7 @@ export function writeAiSettings(settings) {
     apiKey: (settings.apiKey ?? "").trim(),
     baseUrl: (settings.baseUrl ?? "").trim() || DEFAULT_AI_SETTINGS.baseUrl,
     model: (settings.model ?? "").trim() || DEFAULT_AI_SETTINGS.model,
+    fallbackModel: (settings.fallbackModel ?? "").trim(),
   };
 
   localStorage.setItem(AI_STORAGE_KEY, JSON.stringify(safe));

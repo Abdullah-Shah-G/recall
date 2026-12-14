@@ -20,75 +20,73 @@ async function readErrorDetail(response) {
 }
 
 /**
- * Streams an OpenAI-compatible chat completion. Yields text deltas.
  * Errors carry a short machine code before the colon so the UI can explain them.
+ * `status` and `retryable`/`fallback` let the stream loop decide what to do next
+ * without parsing the message back apart.
  */
-export async function* streamAnswer({
-  apiKey,
-  baseUrl,
-  model,
-  messages,
-  signal,
-  onUsage,
-}) {
-  if (!apiKey) {
-    throw new Error("MISSING_KEY:");
+function providerError(code, detail, { status = 0, retryable = false, fallback = false } = {}) {
+  const error = new Error(`${code}: ${detail}`);
+  error.status = status;
+  error.retryable = retryable;
+  error.fallback = fallback;
+  return error;
+}
+
+function classifyResponse(status, detail) {
+  if (status === 401 || status === 403) {
+    return providerError("AUTH", detail, { status });
   }
 
-  const body = {
-    model,
-    messages,
-    temperature: 0.2,
-    max_tokens: 1024,
-    stream: true,
-  };
-
-  // Reasoning models spend part of the budget thinking before they answer, so
-  // ask for the shortest think: this is retrieval-grounded question answering,
-  // not open-ended problem solving.
-  if (/gpt-oss/i.test(model)) {
-    body.reasoning_effort = "low";
-  }
-
-  // Groq and OpenAI can report token usage on the final streamed chunk.
-  if (baseUrl.includes("groq.com") || baseUrl.includes("openai.com")) {
-    body.stream_options = { include_usage: true };
-  }
-
-  let response;
-  try {
-    response = await fetch(endpointFor(baseUrl), {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify(body),
-      signal,
+  if (status === 429) {
+    return providerError("RATE", detail || "Rate limit reached.", {
+      status,
+      retryable: true,
+      fallback: true,
     });
-  } catch (error) {
-    if (error?.name === "AbortError") {
-      throw error;
-    }
-    throw new Error(
-      "NETWORK: Couldn't reach the provider. Check your connection, or use an OpenAI-compatible endpoint that allows browser requests.",
-      { cause: error },
-    );
   }
 
-  if (!response.ok) {
-    const detail = await readErrorDetail(response);
-    if (response.status === 401 || response.status === 403) {
-      throw new Error(`AUTH: ${detail}`);
-    }
-    if (response.status === 429) {
-      throw new Error("RATE: Rate limit reached.");
-    }
-    throw new Error(`PROVIDER: ${detail}`);
+  // An unknown or unauthorised model is worth trying the next model for, but a
+  // bad request (malformed messages, bad parameter) will fail everywhere.
+  const modelProblem = /model/i.test(detail);
+  if (status === 404 || (status === 400 && modelProblem)) {
+    return providerError("PROVIDER", detail, { status, fallback: true });
   }
 
+  return providerError("PROVIDER", detail || `HTTP ${status}`, {
+    status,
+    retryable: status >= 500,
+    fallback: status >= 500,
+  });
+}
+
+function abortableDelay(ms, signal) {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(new DOMException("Aborted", "AbortError"));
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      signal?.removeEventListener("abort", onAbort);
+      resolve();
+    }, ms);
+
+    function onAbort() {
+      clearTimeout(timer);
+      reject(new DOMException("Aborted", "AbortError"));
+    }
+
+    signal?.addEventListener("abort", onAbort, { once: true });
+  });
+}
+
+async function* readStream(response, onUsage) {
   if (!response.body) {
-    throw new Error("PROVIDER: The provider returned an empty response.");
+    throw providerError("PROVIDER", "The provider returned an empty response.", {
+      status: response.status,
+      retryable: true,
+      fallback: true,
+    });
   }
 
   const reader = response.body.getReader();
@@ -97,7 +95,23 @@ export async function* streamAnswer({
 
   try {
     for (;;) {
-      const { value, done } = await reader.read();
+      let chunk;
+      try {
+        chunk = await reader.read();
+      } catch (error) {
+        if (error?.name === "AbortError") {
+          throw error;
+        }
+        // The connection dropped while streaming: text already shown stays, and
+        // the caller reports the failure rather than silently retrying.
+        throw providerError(
+          "NETWORK",
+          "The connection to the provider dropped before the answer finished.",
+          { retryable: true, fallback: true },
+        );
+      }
+
+      const { value, done } = chunk;
       if (done) {
         break;
       }
@@ -137,6 +151,148 @@ export async function* streamAnswer({
   } finally {
     reader.releaseLock();
   }
+}
+
+function buildBody(model, messages) {
+  const body = {
+    model,
+    messages,
+    temperature: 0.2,
+    max_tokens: 1024,
+    stream: true,
+  };
+
+  // Reasoning models spend part of the budget thinking before they answer, so
+  // ask for the shortest think: this is retrieval-grounded question answering,
+  // not open-ended problem solving.
+  if (/gpt-oss/i.test(model)) {
+    body.reasoning_effort = "low";
+  }
+
+  return body;
+}
+
+async function openStream({ apiKey, baseUrl, model, messages, signal }) {
+  const body = buildBody(model, messages);
+
+  // Groq and OpenAI can report token usage on the final streamed chunk.
+  if (baseUrl.includes("groq.com") || baseUrl.includes("openai.com")) {
+    body.stream_options = { include_usage: true };
+  }
+
+  let response;
+  try {
+    response = await fetch(endpointFor(baseUrl), {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify(body),
+      signal,
+    });
+  } catch (error) {
+    if (error?.name === "AbortError") {
+      throw error;
+    }
+    throw providerError(
+      "NETWORK",
+      "Couldn't reach the provider. Check your connection, or use an OpenAI-compatible endpoint that allows browser requests.",
+      { retryable: true, fallback: true },
+    );
+  }
+
+  if (!response.ok) {
+    throw classifyResponse(response.status, await readErrorDetail(response));
+  }
+
+  return response;
+}
+
+/**
+ * Streams an OpenAI-compatible chat completion. Yields text deltas.
+ *
+ * `models` is tried in order for failures that another model could survive
+ * (unknown model, rate limit, provider outage), with a couple of backoff
+ * retries per model. Nothing is retried once text has been shown, because
+ * restarting would duplicate the answer the user is already reading.
+ */
+export async function* streamAnswer({
+  apiKey,
+  baseUrl,
+  models,
+  model,
+  messages,
+  signal,
+  onUsage,
+  onModel,
+  retryDelayMs = 700,
+  retries = 2,
+}) {
+  if (!apiKey) {
+    throw new Error("MISSING_KEY:");
+  }
+
+  const candidates = (models ?? [model]).map((name) => (name ?? "").trim()).filter(Boolean);
+
+  if (!candidates.length) {
+    throw new Error("MISSING_KEY:");
+  }
+
+  let lastError = null;
+
+  for (const candidate of candidates) {
+    let attempt = 0;
+
+    for (;;) {
+      let started = false;
+
+      try {
+        const response = await openStream({
+          apiKey,
+          baseUrl,
+          model: candidate,
+          messages,
+          signal,
+        });
+
+        onModel?.(candidate);
+
+        for await (const delta of readStream(response, onUsage)) {
+          started = true;
+          yield delta;
+        }
+
+        return;
+      } catch (error) {
+        if (error?.name === "AbortError") {
+          throw error;
+        }
+
+        lastError = error;
+
+        // Text is already on screen: surface the failure instead of starting
+        // over with a different model or a retry.
+        if (started) {
+          throw error;
+        }
+
+        if (error?.retryable && attempt < retries) {
+          attempt += 1;
+          await abortableDelay(retryDelayMs * attempt, signal);
+          continue;
+        }
+
+        if (error?.fallback) {
+          break;
+        }
+
+        throw error;
+      }
+    }
+  }
+
+  throw lastError ?? providerError("PROVIDER", "No model answered.");
 }
 
 export function describeAiError(error) {

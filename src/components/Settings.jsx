@@ -185,6 +185,28 @@ const Settings = () => {
           </div>
         </div>
 
+        <div>
+          <label
+            htmlFor="ai-fallback-model"
+            className="text-xs font-medium text-muted"
+          >
+            Fallback model
+          </label>
+          <input
+            id="ai-fallback-model"
+            type="text"
+            className="field mt-2"
+            spellCheck={false}
+            placeholder="Optional — tried when the model above is unavailable"
+            value={form.fallbackModel}
+            onChange={update("fallbackModel")}
+          />
+          <p className="mt-2 text-xs leading-5 text-muted">
+            Used only when the first model is rate limited, unknown, or down. A
+            rate-limited request is retried twice before switching.
+          </p>
+        </div>
+
         <div className="flex flex-wrap items-center gap-2 border-t border-line pt-5">
           <button type="submit" className="btn btn-primary">
             Save settings

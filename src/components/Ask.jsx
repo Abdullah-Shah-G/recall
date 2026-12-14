@@ -91,7 +91,9 @@ function formatSeconds(ms) {
 
 const Ask = () => {
   const notes = useSelector((state) => state.paste.pastes);
-  const { apiKey, baseUrl, model } = useSelector((state) => state.ai);
+  const { apiKey, baseUrl, model, fallbackModel } = useSelector(
+    (state) => state.ai,
+  );
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState("");
   const [sources, setSources] = useState([]);
@@ -160,15 +162,19 @@ const Ask = () => {
       const startedAt = performance.now();
       let full = "";
       let reportedUsage = null;
+      let usedModel = model;
 
       for await (const delta of streamAnswer({
         apiKey,
         baseUrl,
-        model,
+        models: [model, fallbackModel],
         messages: buildMessages(query, top),
         signal: controller.signal,
         onUsage: (value) => {
           reportedUsage = value;
+        },
+        onModel: (value) => {
+          usedModel = value;
         },
       })) {
         full += delta;
@@ -177,7 +183,7 @@ const Ask = () => {
 
       const entry = {
         question: query,
-        model,
+        model: usedModel,
         latencyMs: Math.round(performance.now() - startedAt),
         promptTokens: reportedUsage?.prompt_tokens ?? null,
         completionTokens: reportedUsage?.completion_tokens ?? null,

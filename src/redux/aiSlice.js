@@ -16,11 +16,13 @@ export const aiSlice = createSlice({
         (action.payload.baseUrl ?? "").trim() || DEFAULT_AI_SETTINGS.baseUrl;
       state.model =
         (action.payload.model ?? "").trim() || DEFAULT_AI_SETTINGS.model;
+      state.fallbackModel = (action.payload.fallbackModel ?? "").trim();
 
       writeAiSettings({
         apiKey: state.apiKey,
         baseUrl: state.baseUrl,
         model: state.model,
+        fallbackModel: state.fallbackModel,
       });
       toast.success("AI settings saved");
     },
@@ -30,6 +32,7 @@ export const aiSlice = createSlice({
         apiKey: "",
         baseUrl: state.baseUrl,
         model: state.model,
+        fallbackModel: state.fallbackModel,
       });
       toast.success("API key removed");
     },
