@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import { Link } from "react-router-dom";
+import { splitCitations, sourceFor } from "../ai/citations";
 import { describeAiError, streamAnswer } from "../ai/chat";
 import { embedText } from "../ai/embeddings";
 import { syncIndex } from "../ai/indexer";
@@ -11,16 +12,13 @@ import { getAllChunks } from "../ai/vectorStore";
 import { useIndexStatus, useModelProgress } from "../hooks/useAiStatus";
 
 function AnswerWithCitations({ text, sources }) {
-  const parts = text.split(/(\[\d+\])/g);
-
   return (
     <p className="mt-4 whitespace-pre-wrap break-words text-[15px] leading-7 text-ink">
-      {parts.map((part, index) => {
-        const match = /^\[(\d+)\]$/.exec(part);
-        const source = match ? sources[Number(match[1]) - 1] : null;
+      {splitCitations(text).map((part, index) => {
+        const source = sourceFor(part, sources);
 
         if (!source) {
-          return <span key={index}>{part}</span>;
+          return <span key={index}>{part.text ?? part.raw}</span>;
         }
 
         return (
@@ -30,7 +28,7 @@ function AnswerWithCitations({ text, sources }) {
             title={source.title}
             className="mx-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded bg-surface-2 px-1 align-super text-[10px] font-semibold leading-none text-accent no-underline transition-colors hover:bg-accent hover:text-on-accent"
           >
-            {match[1]}
+            {part.number}
           </Link>
         );
       })}
