@@ -39,12 +39,19 @@ export async function* streamAnswer({
     model,
     messages,
     temperature: 0.2,
-    max_tokens: 700,
+    max_tokens: 1024,
     stream: true,
   };
 
-  // Groq can report token usage on the final streamed chunk.
-  if (baseUrl.includes("groq.com")) {
+  // Reasoning models spend part of the budget thinking before they answer, so
+  // ask for the shortest think: this is retrieval-grounded question answering,
+  // not open-ended problem solving.
+  if (/gpt-oss/i.test(model)) {
+    body.reasoning_effort = "low";
+  }
+
+  // Groq and OpenAI can report token usage on the final streamed chunk.
+  if (baseUrl.includes("groq.com") || baseUrl.includes("openai.com")) {
     body.stream_options = { include_usage: true };
   }
 
@@ -140,7 +147,7 @@ export function describeAiError(error) {
 
   switch (code) {
     case "MISSING_KEY":
-      return "Add a Groq API key in Settings before asking.";
+      return "Add an API key in Settings before asking.";
     case "AUTH":
       return detail
         ? `The provider rejected the key: ${detail}`

@@ -178,6 +178,10 @@ const Settings = () => {
               value={form.model}
               onChange={update("model")}
             />
+            <p className="mt-2 text-xs leading-5 text-muted">
+              Any OpenAI-compatible model id. On Groq, gpt-oss-120b is the
+              default; gpt-oss-20b is faster.
+            </p>
           </div>
         </div>
 

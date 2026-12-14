@@ -220,7 +220,7 @@ const Ask = () => {
 
       {!apiKey && (
         <div className="mt-6 rounded-lg border border-line bg-surface-2 p-4 text-sm leading-6">
-          <p className="font-semibold text-ink">Add a Groq API key first.</p>
+          <p className="font-semibold text-ink">Add an API key first.</p>
           <p className="mt-1 text-muted">
             Keys stay in this browser and are sent only to the provider you set.
           </p>
