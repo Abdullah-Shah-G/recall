@@ -34,7 +34,7 @@ const Paste = () => {
       await navigator.clipboard.writeText(paste.content ?? "");
       toast.success("Copied to clipboard");
     } catch {
-      toast.error("Couldn't copy this paste");
+      toast.error("Couldn't copy this note");
     }
   }
 
@@ -54,13 +54,13 @@ const Paste = () => {
       }
     } catch (error) {
       if (error?.name !== "AbortError") {
-        toast.error("Couldn't share this paste");
+        toast.error("Couldn't share this note");
       }
     }
   }
 
   function handleDelete(paste) {
-    const label = paste.title ? `“${paste.title}”` : "this paste";
+    const label = paste.title ? `“${paste.title}”` : "this note";
 
     if (window.confirm(`Delete ${label}? This can't be undone.`)) {
       dispatch(removeFromPastes(paste._id));
@@ -76,12 +76,12 @@ const Paste = () => {
           </h1>
           <p className="mt-3 text-sm text-muted">
             {pastes.length === 0
-              ? "No pastes yet."
-              : `${pastes.length} ${pastes.length === 1 ? "paste" : "pastes"} saved, newest first.`}
+              ? "No notes yet."
+              : `${pastes.length} ${pastes.length === 1 ? "note" : "notes"} saved, newest first.`}
           </p>
         </div>
         <Link to="/" className="btn btn-primary self-start sm:self-auto">
-          New paste
+          New note
         </Link>
       </div>
 
@@ -89,13 +89,13 @@ const Paste = () => {
         <div className="mt-8 w-full max-w-md">
           <div className="relative">
             <label htmlFor="paste-search" className="sr-only">
-              Search pastes
+              Search notes
             </label>
             <input
               id="paste-search"
               type="search"
               className="field"
-              placeholder="Search pastes"
+              placeholder="Search notes"
               value={searchTerm}
               onChange={(event) => setSearchTerm(event.target.value)}
             />
@@ -123,7 +123,7 @@ const Paste = () => {
                     to={`/pastes/${paste._id}`}
                     className="transition-colors hover:text-accent"
                   >
-                    {paste.title || "Untitled paste"}
+                    {paste.title || "Untitled note"}
                   </Link>
                 </h2>
                 <p className="mt-1.5 line-clamp-2 break-words text-sm leading-6 text-muted">
@@ -167,7 +167,7 @@ const Paste = () => {
             Save a snippet, a link, or a thought and it will show up here.
           </p>
           <Link to="/" className="btn btn-primary mt-6">
-            Write your first paste
+            Write your first note
           </Link>
         </div>
       ) : (

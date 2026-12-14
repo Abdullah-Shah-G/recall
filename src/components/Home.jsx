@@ -20,7 +20,7 @@ const Editor = ({ paste, requestedPasteId, onDone }) => {
 
     const nextPaste = {
       _id: paste?._id ?? Date.now().toString(36),
-      title: title.trim() || "Untitled paste",
+      title: title.trim() || "Untitled note",
       content: value,
       createdAt: paste?.createdAt ?? new Date().toISOString(),
     };
@@ -47,7 +47,7 @@ const Editor = ({ paste, requestedPasteId, onDone }) => {
       <form onSubmit={savePaste} onKeyDown={handleKeyDown}>
         {requestedPasteId && !paste && (
           <p className="mb-5 rounded-lg border border-line bg-surface-2 px-3 py-2 text-sm text-muted">
-            That paste no longer exists. Saving will create a new one.
+            That note no longer exists. Saving will create a new one.
           </p>
         )}
 
@@ -59,7 +59,7 @@ const Editor = ({ paste, requestedPasteId, onDone }) => {
           type="text"
           value={title}
           onChange={(event) => setTitle(event.target.value)}
-          placeholder="Untitled paste"
+          placeholder="Untitled note"
           autoComplete="off"
           className="mt-1 w-full border-b border-line bg-transparent pb-3 font-display text-3xl leading-tight text-ink transition-colors placeholder:text-muted/50 focus:border-accent sm:text-[38px]"
         />
@@ -77,7 +77,7 @@ const Editor = ({ paste, requestedPasteId, onDone }) => {
           rows={9}
           value={value}
           onChange={(event) => setValue(event.target.value)}
-          placeholder="Paste a snippet, a link, or a thought…"
+          placeholder="A snippet, a link, or a thought…"
           className="mt-2 min-h-64 w-full resize-y border-0 bg-transparent p-0 text-[15px] leading-7 text-ink placeholder:text-muted/60"
         />
 
@@ -90,7 +90,7 @@ const Editor = ({ paste, requestedPasteId, onDone }) => {
               </button>
             )}
             <button type="submit" className="btn btn-primary" disabled={!canSave}>
-              {isEditing ? "Update paste" : "Save paste"}
+              {isEditing ? "Update note" : "Save note"}
             </button>
           </div>
         </div>
@@ -128,7 +128,7 @@ const Home = () => {
         <div className="mt-8 border-t border-line pt-5">
           <p className="text-sm text-muted">
             <span className="font-semibold text-ink">{allPastes.length}</span>{" "}
-            {allPastes.length === 1 ? "paste" : "pastes"} in your library
+            {allPastes.length === 1 ? "note" : "notes"} in your library
           </p>
           <Link
             to="/pastes"

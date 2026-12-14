@@ -22,7 +22,7 @@ export const pasteSlice = createSlice({
       const paste = action.payload
       state.pastes.push(paste)
       localStorage.setItem("pastes", JSON.stringify(state.pastes))
-      toast.success("Paste saved")
+      toast.success("Note saved")
     },
     updateToPastes: (state, action) => {
       const paste = action.payload
@@ -30,7 +30,7 @@ export const pasteSlice = createSlice({
       if(index>=0){
         state.pastes[index] = paste
         localStorage.setItem("pastes", JSON.stringify(state.pastes))
-        toast.success("Paste updated")
+        toast.success("Note updated")
       }
     },
     resetAllPastes: (state) => {
@@ -43,7 +43,7 @@ export const pasteSlice = createSlice({
         if(index>=0){
             state.pastes.splice(index, 1)
             localStorage.setItem("pastes", JSON.stringify(state.pastes))
-            toast.success("Paste deleted")
+            toast.success("Note deleted")
         }
     },
   }

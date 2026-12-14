@@ -24,7 +24,7 @@ const NavBar = () => {
 
         <nav className="flex items-center gap-3 sm:gap-6" aria-label="Main">
           <NavLink to="/" end className={navLinkClass}>
-            New paste
+            New note
           </NavLink>
           <NavLink to="/pastes" className={navLinkClass}>
             Library
