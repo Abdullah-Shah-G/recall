@@ -19,8 +19,8 @@ export default defineConfig([
     },
   },
   {
-    // Node-only scripts: the eval runner, the Vitest config.
-    files: ['evals/**/*.js', 'vitest.config.js'],
+    // Node-only files: the eval runner, the Vite and Vitest configs.
+    files: ['evals/**/*.js', 'vite.config.js', 'vitest.config.js'],
     languageOptions: {
       globals: globals.node,
     },

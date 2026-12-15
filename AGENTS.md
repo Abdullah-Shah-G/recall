@@ -2,7 +2,7 @@
 
 Recall — single-page notes app that answers questions from your notes: React 19 + Vite 8, plain JavaScript, no backend. Notes live in `localStorage`; embeddings and the vector index live in IndexedDB; answers come from a user-supplied OpenAI-compatible endpoint. `README.md` is the project documentation; keep it current as features land.
 
-Next up: deploy a public demo, then create the GitHub repo. CI runs lint, tests, the eval and the build (`.github/workflows/ci.yml`). See the README roadmap and the root `TODO.md`.
+Next up: README media (a GIF of a real answer needs the owner's key) and pinning the repo. CI runs lint, tests, the eval and the build (`.github/workflows/ci.yml`); Pages deploys on every push to `master`. See the README roadmap and the root `TODO.md`.
 
 ## Commands
 
@@ -54,6 +54,12 @@ Next up: deploy a public demo, then create the GitHub repo. CI runs lint, tests,
 ## Conventions
 
 - UI copy is sentence case and action-matched: the button "Save note" produces "Note saved". Keep new strings consistent.
-- The interface says **note**; the routes (`/pastes`), the storage key (`pastes`), the `pasteId` query param, and the slice/component names still say paste. That split is deliberate — don't rename the persistent identifiers without a migration.
+- The interface says **note**; the routes (`/pastes`), the storage key (`pastes`), the `pasteId` query param, and the slice/component names still say paste. That split is deliberate - don't rename the persistent identifiers without a migration.
 - Empty and error states should offer a next action, not just a message.
 - Icon-only buttons need both `aria-label` and `title`; search uses an sr-only label. Global `:focus-visible` styling is defined in `index.css`.
+
+## Deploy
+
+- The app ships to GitHub Pages at `/recall/`. `vite.config.js` uses that as the build base and `/` for the dev server; `BASE_PATH` overrides it for another host.
+- The router's `basename` and shared note links both read `import.meta.env.BASE_URL`. Never hardcode a leading `/` for an in-app link or a share URL, or it breaks on Pages.
+- `.github/workflows/pages.yml` builds, copies `index.html` to `404.html` (Pages has no SPA fallback, so deep links would 404 otherwise), and deploys. `vite preview` ignores the base and serves at the root; to test the real subpath, serve `dist` from a `<root>/recall/` folder.

@@ -7,6 +7,11 @@ Recall answers questions from your own notes. The retrieval runs in your browser
 the answer is written by the model you point it at, and every claim it makes is
 linked back to the note it came from.
 
+**[Try it live](https://abdullah-shah-g.github.io/recall/ask?demo=1)** — that link
+loads six sample notes, so you can ask a question straight away. Bring an API key;
+there is no server of mine in the middle. The rest of this file is how it is put
+together.
+
 ## What works today
 
 - Write and edit a note with a title and body.
@@ -127,6 +132,7 @@ src/
     Ask.jsx              question, streamed answer, citations, sources
     Settings.jsx         API key, local index controls, recent asks
   redux/                 pasteSlice (notes) + aiSlice (settings)
+  demo/demoNotes.js      six sample notes for the demo, stable ids
   hooks/useAiStatus.js   index status + model download progress
   index.css              design tokens and component classes
   utils/formatDate.js
@@ -134,6 +140,19 @@ evals/
   cases.json             notes, answerable questions, off-topic questions
   run.js                 retrieval eval, no API key needed
 ```
+
+## Deploy
+
+`npm run build` writes a static `dist/` — any host works. This repo deploys
+itself to GitHub Pages (`.github/workflows/pages.yml`) on every push to `master`:
+
+- `vite.config.js` builds with base `/recall/`, because a project site is served
+  from a subpath; the dev server stays at the root. Set `BASE_PATH` to build for
+  a host that serves from the root.
+- The router takes its `basename` from `import.meta.env.BASE_URL`, and shared
+  note links include the same prefix, so `/recall/pastes/<id>` works.
+- GitHub Pages has no SPA fallback, so the workflow copies `index.html` to
+  `404.html`; a deep link boots the app even though Pages reports a 404 status.
 
 ## Roadmap
 
@@ -145,7 +164,7 @@ evals/
 - [x] Retrieval eval with answerable and off-topic cases
 - [x] Unit tests for chunking, ranking, streaming, indexing, citations
 - [x] CI on GitHub Actions: lint, tests, eval, build
-- [ ] Public demo with seeded notes
+- [x] Public demo with seeded notes, deployed to GitHub Pages
 
 ## Data and privacy
 

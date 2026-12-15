@@ -39,7 +39,8 @@ const Paste = () => {
   }
 
   async function handleShare(paste) {
-    const url = `${window.location.origin}/pastes/${paste._id}`;
+    // BASE_URL is "/recall/" on GitHub Pages, so shared links keep the prefix.
+    const url = `${window.location.origin}${import.meta.env.BASE_URL}pastes/${paste._id}`;
 
     try {
       if (navigator.share) {
