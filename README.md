@@ -14,6 +14,11 @@ loads six sample notes, so you can ask a question straight away. Bring an API ke
 there is no server of mine in the middle. The rest of this file is how it is put
 together.
 
+![Asking the demo notes "Which host serves the backend half of my app?": the answer streams in with a numbered citation, the matching note is listed with its match score, and the citation opens that note](docs/demo.gif)
+
+*A real answer over the six sample notes: `openai/gpt-oss-120b`, 199 tokens in,
+34 out, 0.5 s — the paraphrase still found "Deployment setup" at a 52% match.*
+
 ## What works today
 
 - Write and edit a note with a title and body.
