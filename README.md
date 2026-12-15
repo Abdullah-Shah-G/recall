@@ -70,6 +70,15 @@ local server or another provider is fine too.
 | `npm run test` | Unit tests (Vitest) |
 | `npm run eval` | Retrieval eval against `evals/cases.json` |
 
+## Sample notes
+
+Nothing to ask yet? `/ask?demo=1` seeds six sample notes into an empty library
+and leaves you on the ask page, and the Library's empty state has a **Load demo
+notes** button that does the same in place. The notes are the ones `npm run eval`
+runs against, so the first question you ask is one the eval has already checked.
+Notes you already have are never touched, and loading the demo twice adds
+nothing.
+
 ## Evals
 
 `evals/cases.json` holds a small note collection, questions that a real person

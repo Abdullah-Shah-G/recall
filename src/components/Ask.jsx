@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 import { splitCitations, sourceFor } from "../ai/citations";
 import { describeAiError, streamAnswer } from "../ai/chat";
@@ -10,7 +10,9 @@ import { logAsk } from "../ai/log";
 import { buildMessages } from "../ai/prompt";
 import { rankChunks } from "../ai/retrieval";
 import { getAllChunks } from "../ai/vectorStore";
+import { DEMO_QUESTION } from "../demo/demoNotes";
 import { useIndexStatus, useModelProgress } from "../hooks/useAiStatus";
+import { loadDemoNotes } from "../redux/pasteSlice";
 
 function AnswerWithCitations({ text, sources }) {
   return (
@@ -93,6 +95,7 @@ const Ask = () => {
   const { apiKey, baseUrl, model, fallbackModel } = useSelector(
     (state) => state.ai,
   );
+  const dispatch = useDispatch();
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState("");
   const [sources, setSources] = useState([]);
@@ -117,6 +120,11 @@ const Ask = () => {
 
   function stop() {
     abortRef.current?.abort();
+  }
+
+  function loadDemo() {
+    dispatch(loadDemoNotes());
+    setQuestion(DEMO_QUESTION);
   }
 
   async function handleAsk(event) {
@@ -244,11 +252,16 @@ const Ask = () => {
           </p>
           <p className="mt-3 max-w-md text-sm leading-6 text-muted">
             Save a note with the detail you would want back later, then ask about
-            it here.
+            it here. Or load six sample notes and ask about those.
           </p>
-          <Link to="/" className="btn btn-primary mt-6">
-            Write a note
-          </Link>
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <Link to="/" className="btn btn-primary">
+              Write a note
+            </Link>
+            <button type="button" className="btn btn-secondary" onClick={loadDemo}>
+              Load demo notes
+            </button>
+          </div>
         </div>
       ) : (
         <>

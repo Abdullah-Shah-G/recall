@@ -2,7 +2,7 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
-import { removeFromPastes } from "../redux/pasteSlice";
+import { removeFromPastes, loadDemoNotes } from "../redux/pasteSlice";
 import { formatDate } from "../utils/formatDate";
 
 function previewOf(content) {
@@ -164,11 +164,21 @@ const Paste = () => {
         <div className="mt-10 border-t border-line pt-12">
           <p className="font-display text-4xl leading-tight">Start with one line.</p>
           <p className="mt-3 max-w-md text-sm leading-6 text-muted">
-            Save a snippet, a link, or a thought and it will show up here.
+            Save a snippet, a link, or a thought and it will show up here. Or load
+            six sample notes and ask questions about those.
           </p>
-          <Link to="/" className="btn btn-primary mt-6">
-            Write your first note
-          </Link>
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <Link to="/" className="btn btn-primary">
+              Write your first note
+            </Link>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => dispatch(loadDemoNotes())}
+            >
+              Load demo notes
+            </button>
+          </div>
         </div>
       ) : (
         <div className="mt-10 border-t border-line pt-12">
