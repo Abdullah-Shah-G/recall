@@ -135,7 +135,7 @@ evals/
 - [x] Retry with backoff and fallback to a second model
 - [x] Retrieval eval with answerable and off-topic cases
 - [x] Unit tests for chunking, ranking, streaming, indexing, citations
-- [ ] CI: lint, build, tests, eval
+- [x] CI on GitHub Actions: lint, tests, eval, build
 - [ ] Public demo with seeded notes
 
 ## Data and privacy

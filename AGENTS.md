@@ -1,8 +1,8 @@
 # AGENTS.md
 
-Recall — single-page notes app that answers questions from your notes: React 19 + Vite 8, plain JavaScript, no backend, no tests. Notes live in `localStorage`; embeddings and the vector index live in IndexedDB; answers come from a user-supplied OpenAI-compatible endpoint. `README.md` is the project documentation; keep it current as features land.
+Recall — single-page notes app that answers questions from your notes: React 19 + Vite 8, plain JavaScript, no backend. Notes live in `localStorage`; embeddings and the vector index live in IndexedDB; answers come from a user-supplied OpenAI-compatible endpoint. `README.md` is the project documentation; keep it current as features land.
 
-Next up: retry/fallback, evals, tests, CI, deploy. See the README roadmap and the root `TODO.md`.
+Next up: deploy a public demo, then create the GitHub repo. CI runs lint, tests, the eval and the build (`.github/workflows/ci.yml`). See the README roadmap and the root `TODO.md`.
 
 ## Commands
 
