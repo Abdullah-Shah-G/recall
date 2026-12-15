@@ -1,5 +1,7 @@
 # Recall
 
+[![CI](https://github.com/Abdullah-Shah-G/recall/actions/workflows/ci.yml/badge.svg)](https://github.com/Abdullah-Shah-G/recall/actions/workflows/ci.yml)
+
 A quiet place to keep the snippets, links, and thoughts worth keeping — and to ask
 for them back in plain language.
 
