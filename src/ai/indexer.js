@@ -1,12 +1,12 @@
-import { EMBEDDING_MODEL } from "./config";
-import { chunkText } from "./chunk";
-import { embedTexts } from "./embeddings";
+import { EMBEDDING_MODEL } from "./config.js";
+import { chunkText } from "./chunk.js";
+import { embedTexts } from "./embeddings.js";
 import {
   clearIndex,
   deleteNote,
   getNoteHashes,
   saveNoteChunks,
-} from "./vectorStore";
+} from "./vectorStore.js";
 
 const BATCH_SIZE = 8;
 
@@ -82,7 +82,7 @@ async function embedAndStore(note, title, pieces, total) {
 }
 
 async function runSync(notes) {
-  emit({ state: "checking", message: "Checking the index…", error: "" });
+  emit({ state: "checking", message: "Checking the indexâ€¦", error: "" });
 
   const hashes = await getNoteHashes();
   const liveIds = new Set(notes.map((note) => note._id));
@@ -104,7 +104,7 @@ async function runSync(notes) {
     state: "indexing",
     done: 0,
     total: changed.length,
-    message: `Indexing ${changed.length} ${changed.length === 1 ? "note" : "notes"}…`,
+    message: `Indexing ${changed.length} ${changed.length === 1 ? "note" : "notes"}â€¦`,
   });
 
   for (const note of changed) {
@@ -117,7 +117,7 @@ async function runSync(notes) {
       continue;
     }
 
-    emit({ message: `Embedding “${title}”…` });
+    emit({ message: `Embedding â€œ${title}â€â€¦` });
     await embedAndStore(note, title, pieces, changed.length);
   }
 

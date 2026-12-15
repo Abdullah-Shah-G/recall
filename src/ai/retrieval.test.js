@@ -1,4 +1,5 @@
 ﻿import { describe, expect, it } from "vitest";
+import { RELEVANCE_FLOOR } from "./config.js";
 import { cosine, rankChunks, tokenize } from "./retrieval";
 
 const vec = (...values) => Float32Array.from(values);
@@ -61,6 +62,18 @@ describe("rankChunks", () => {
     );
 
     expect(ranked).toEqual([]);
+  });
+
+  it("uses the calibrated relevance floor by default", () => {
+    const barelyBelow = vec(RELEVANCE_FLOOR - 0.01, 1, 0);
+    const barelyAbove = vec(RELEVANCE_FLOOR + 0.01, 0, 1);
+
+    expect(
+      rankChunks("unmatched words", query, [
+        chunk("below", "n1", "Note", "text", barelyBelow),
+        chunk("above", "n2", "Note", "text", barelyAbove),
+      ]).map((row) => row.id),
+    ).toEqual(["above"]);
   });
 
   it("keeps a chunk that only matches lexically", () => {

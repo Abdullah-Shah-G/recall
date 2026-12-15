@@ -1,5 +1,5 @@
 import { pipeline, env } from "@huggingface/transformers";
-import { EMBEDDING_MODEL } from "./config";
+import { EMBEDDING_MODEL } from "./config.js";
 
 // Fetch the model from the Hugging Face hub; never look for local files.
 env.allowLocalModels = false;

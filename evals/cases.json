@@ -1,0 +1,121 @@
+{
+  "notes": [
+    {
+      "id": "deploy-setup",
+      "title": "Deployment setup",
+      "content": "We deploy the client to Vercel and the API to Railway. Environment variables live in each platform's dashboard, and the database is MongoDB Atlas. Rotate secrets before every redeploy."
+    },
+    {
+      "id": "sourdough",
+      "title": "Sourdough starter",
+      "content": "Feed the starter twice a day with equal parts flour and water by weight. It is ready when it doubles within four hours. Keep it at room temperature and discard half before feeding."
+    },
+    {
+      "id": "interview",
+      "title": "Interview notes",
+      "content": "Morrow interview: they care about retrieval quality and citations. Prepare a short demo of ask-your-notes with visible sources. Review the eval harness idea before the call."
+    },
+    {
+      "id": "lisbon",
+      "title": "Lisbon trip",
+      "content": "Fly in May when prices drop. Stay near Alfama. Book the tram tour early and leave one afternoon free for Belem."
+    },
+    {
+      "id": "eval-ideas",
+      "title": "Eval harness idea",
+      "content": "prompt-lab: keep a registry of prompt versions, run each against a fixed dataset, score with exact match, a rubric, or an LLM judge, then chart the results to catch regressions between versions."
+    },
+    {
+      "id": "opencode",
+      "title": "OpenCode notes",
+      "content": "OpenCode themes are JSON files in the config directory. Keybinds are overridden in the same config, and skills live in .opencode/skills. The desktop app shares the server with the CLI."
+    }
+  ],
+  "cases": [
+    {
+      "id": "host-of-the-api",
+      "question": "Where does the API run?",
+      "expect": "deploy-setup"
+    },
+    {
+      "id": "secrets-when-deploying",
+      "question": "Where do I keep environment variables for deployments?",
+      "expect": "deploy-setup"
+    },
+    {
+      "id": "server-half-paraphrase",
+      "question": "Which host serves the backend half of my app?",
+      "expect": "deploy-setup"
+    },
+    {
+      "id": "starter-feeding",
+      "question": "How often should I feed the starter?",
+      "expect": "sourdough"
+    },
+    {
+      "id": "interview-prep",
+      "question": "What should I prepare for the Morrow interview?",
+      "expect": "interview"
+    },
+    {
+      "id": "trip-timing",
+      "question": "When are flights cheapest for the trip?",
+      "expect": "lisbon"
+    },
+    {
+      "id": "version-scoring",
+      "question": "How do I compare scores across prompt versions?",
+      "expect": "eval-ideas"
+    },
+    {
+      "id": "theme-config",
+      "question": "Where do I define a custom theme?",
+      "expect": "opencode"
+    },
+    {
+      "id": "off-topic",
+      "question": "Explain the Erdos-Szekeres theorem with a proof sketch.",
+      "expect": null
+    },
+    {
+      "id": "off-topic-weather",
+      "question": "What will the weather be tomorrow in Osaka?",
+      "expect": null
+    },
+    {
+      "id": "paraphrase-secrets",
+      "question": "Where should I put my secret keys before shipping?",
+      "expect": "deploy-setup"
+    },
+    {
+      "id": "paraphrase-starter",
+      "question": "How do I know the starter is ready to use?",
+      "expect": "sourdough"
+    },
+    {
+      "id": "off-topic-football",
+      "question": "Who won the 2018 World Cup final?",
+      "expect": null
+    },
+    {
+      "id": "off-topic-faucet",
+      "question": "How do I install a kitchen faucet without leaks?",
+      "expect": null
+    },
+    {
+      "id": "off-topic-haskell",
+      "question": "What is a monad, in simple terms?",
+      "expect": null
+    },
+    {
+      "id": "off-topic-hamlet",
+      "question": "Summarise the plot of Hamlet in two sentences.",
+      "expect": null
+    },
+    {
+      "id": "off-topic-timezone",
+      "question": "What timezone is Reykjavik in during July?",
+      "expect": null
+    }
+  ]
+}

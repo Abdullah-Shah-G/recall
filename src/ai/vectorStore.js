@@ -1,4 +1,4 @@
-import { INDEX_DB_NAME } from "./config";
+import { INDEX_DB_NAME } from "./config.js";
 
 let databasePromise = null;
 

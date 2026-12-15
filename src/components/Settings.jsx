@@ -250,7 +250,7 @@ const Settings = () => {
           </p>
         )}
         <p className="mt-3 text-xs leading-5 text-muted">
-          Notes are chunked and embedded in a web worker with all-MiniLM-L6-v2,
+          Notes are chunked and embedded in a web worker with bge-small-en-v1.5,
           then stored in IndexedDB. The first run downloads the model once.
         </p>
       </section>

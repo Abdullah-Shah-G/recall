@@ -3,6 +3,7 @@ import { useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 import { splitCitations, sourceFor } from "../ai/citations";
 import { describeAiError, streamAnswer } from "../ai/chat";
+import { EMBEDDING_QUERY_PREFIX } from "../ai/config";
 import { embedText } from "../ai/embeddings";
 import { syncIndex } from "../ai/indexer";
 import { logAsk } from "../ai/log";
@@ -145,7 +146,9 @@ const Ask = () => {
     try {
       await syncIndex(notes);
 
-      const queryVector = await embedText(query);
+      const queryVector = await embedText(
+        `${EMBEDDING_QUERY_PREFIX}${query}`,
+      );
       const chunks = await getAllChunks();
       const top = rankChunks(query, queryVector, chunks);
 

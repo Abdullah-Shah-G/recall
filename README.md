@@ -21,7 +21,7 @@ linked back to the note it came from.
 ## How an answer is made
 
 ```text
-note saved ─► chunked ─► embedded (all-MiniLM-L6-v2, web worker) ─► IndexedDB
+note saved ─► chunked ─► embedded (bge-small-en-v1.5, web worker) ─► IndexedDB
                                                                        │
 question ─► embedded ─────────────────────────────────────────────────┤
                                                                        ▼
@@ -33,17 +33,21 @@ question ─► embedded ──────────────────�
                                                      [1] links back to the note
 ```
 
-- **Embeddings** use `Xenova/all-MiniLM-L6-v2` through transformers.js, quantised
+- **Embeddings** use `Xenova/bge-small-en-v1.5` through transformers.js, quantised
   and run in a web worker so typing never stutters. The first visit to `/ask`
-  downloads the model (~23 MB) once; the browser caches it after that.
+  downloads the model (~35 MB) once; the browser caches it after that.
 - **The index** lives in IndexedDB (`recall-index`) and is kept in step with your
   notes by a content hash: edited notes are re-embedded, deleted ones are pruned,
-  untouched ones cost nothing.
+  untouched ones cost nothing. The model id is part of that hash, so changing
+  models rebuilds the index by itself.
 - **Retrieval** blends semantic similarity with lexical overlap, keeps one chunk
   per note, and drops anything below a relevance floor — so an unrelated question
-  gets "nothing in your notes matches that" instead of a confident guess.
+  gets "nothing in your notes matches that" instead of a confident guess. The
+  floor is calibrated, not guessed: see [Evals](#evals).
 - **Answers** come from any OpenAI-compatible endpoint, streamed over SSE. The
   key is yours, stored in `localStorage`, and sent only to the endpoint you set.
+  A rate limit or outage is retried twice, then another model is tried; once text
+  is on screen a failure is reported rather than restarted.
 
 ## Run it
 
@@ -63,8 +67,30 @@ local server or another provider is fine too.
 | `npm run build` | Production build into `dist/` |
 | `npm run preview` | Serve the built `dist/` |
 | `npm run lint` | ESLint (flat config) |
+| `npm run test` | Unit tests (Vitest) |
+| `npm run eval` | Retrieval eval against `evals/cases.json` |
 
-There is no test script yet — see the roadmap.
+## Evals
+
+`evals/cases.json` holds a small note collection, questions that a real person
+would ask it, and questions that nothing in it answers. `npm run eval` runs the
+same chunking, embeddings and ranking the app uses, and fails when the right note
+does not come back first or when an off-topic question is answered anyway.
+
+```text
+17/17 passed · recall@3 1.00 · MRR 1.00
+```
+
+That is how the embedding model got picked. On the same cases,
+`all-MiniLM-L6-v2` could not retrieve a paraphrased question at all ("which host
+serves the backend half of my app?") and answered "what will the weather be in
+Osaka?" from the Lisbon note. `bge-small-en-v1.5` ranks every answerable question
+first and keeps its off-topic scores below the floor. `multilingual-e5-small` was
+also measured and rejected: it scored everything between 0.72 and 0.90, so there
+was no way to tell a match from a non-match.
+
+The floor in `src/ai/config.js` is where that shows up: weakest real match ≈ 0.52,
+loudest off-topic ≈ 0.49. Re-run the eval before moving it.
 
 ## Project structure
 
@@ -78,9 +104,10 @@ src/
     embeddings.js        worker client: download progress, batched embed
     indexer.js           incremental sync + full rebuild, index status
     vectorStore.js       IndexedDB chunks/notes stores
-    retrieval.js         hybrid ranking, one chunk per note
+    retrieval.js         hybrid ranking, one chunk per note, relevance floor
+    citations.js         splits "[1]" markers out of an answer
     prompt.js            the system prompt + numbered sources
-    chat.js              SSE streaming client, error codes and copy
+    chat.js              SSE streaming client, retries, fallback, error copy
     log.js               local log of ask latency and tokens
   components/
     Layout.jsx           nav, main column, footer
@@ -94,6 +121,9 @@ src/
   hooks/useAiStatus.js   index status + model download progress
   index.css              design tokens and component classes
   utils/formatDate.js
+evals/
+  cases.json             notes, answerable questions, off-topic questions
+  run.js                 retrieval eval, no API key needed
 ```
 
 ## Roadmap
@@ -102,10 +132,10 @@ src/
 - [x] Rename from Paste Notes to Recall
 - [x] Ask-your-notes: local embeddings, streamed answers, citations
 - [x] Token / latency / source logging
-- [ ] Model fallback and retry with backoff
-- [ ] Eval harness with recorded fixtures
-- [ ] Tests for retrieval and citation parsing
-- [ ] CI: lint, build, eval replay
+- [x] Retry with backoff and fallback to a second model
+- [x] Retrieval eval with answerable and off-topic cases
+- [x] Unit tests for chunking, ranking, streaming, indexing, citations
+- [ ] CI: lint, build, tests, eval
 - [ ] Public demo with seeded notes
 
 ## Data and privacy

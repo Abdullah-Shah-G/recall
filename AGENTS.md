@@ -10,7 +10,9 @@ Next up: retry/fallback, evals, tests, CI, deploy. See the README roadmap and th
 - `npm run build` — production build (passes; outputs `dist/`)
 - `npm run lint` — ESLint flat config (currently clean; run it before finishing)
 - `npm run preview` — serve the built `dist/`
-- No test script or test framework exists; don't invent one unless asked.
+- `npm run test` — Vitest in the node environment; tests sit beside the modules as `*.test.js`
+- `npm run eval` — retrieval eval over `evals/cases.json`; no API key, exits non-zero on a miss
+- There are no component or DOM tests; don't add a jsdom setup unless asked.
 
 ## Styling
 
@@ -38,11 +40,14 @@ Next up: retry/fallback, evals, tests, CI, deploy. See the README roadmap and th
 - Everything lives in `src/ai/`. Keep the modules small and single-purpose; the flow is `indexer` (chunk → embed → store) → `retrieval` (rank) → `prompt` (messages) → `chat` (stream).
 - Embeddings run in `src/ai/embedder.worker.js` via `new Worker(new URL(...), { type: "module" })`; `vite.config.js` sets `worker: { format: "es" }` because transformers.js is ESM. Don't move embedding work onto the main thread.
 - `embeddings.js` is the only module that talks to the worker. `indexer.js` is the only module that writes the index.
-- Indexing is incremental by content hash (`hashNote` includes the model id, so switching models re-embeds). `syncIndex` dedupes concurrent runs and returns the active promise; `rebuildIndex` clears first. Both are safe to call from components.
-- Indexing starts when `Ask` or `Settings` mounts, not at app boot — the model download is ~23 MB and shouldn't happen on a first visit to the library.
+- The model is `Xenova/bge-small-en-v1.5` with its query instruction (`EMBEDDING_QUERY_PREFIX`) applied to questions only, never to notes. Changing the model changes `hashNote`, so the index rebuilds itself.
+- `RELEVANCE_FLOOR` is calibrated, not guessed: `npm run eval` reports the weakest real match and the loudest off-topic score for this model (≈0.52 vs ≈0.49). Re-run the eval before touching the floor, the model, or the ranking weights, and add a case to `evals/cases.json` when you change retrieval behaviour.
+- The `src/ai` modules use explicit `.js` import extensions so Node can run the same files the app imports (the eval and the tests do). Keep that.
+- Indexing is incremental by content hash (`hashNote` includes the model id). `syncIndex` dedupes concurrent runs and returns the active promise; `rebuildIndex` clears first. Both are safe to call from components.
+- Indexing starts when `Ask` or `Settings` mounts, not at app boot — the model download is tens of megabytes and shouldn't happen on a first visit to the library.
 - In `saveNoteChunks`, delete the note's old chunks from the cursor's completion callback *before* putting new ones. Queueing puts alongside the cursor deletes erases them.
 - Stay within the free query budget: one chunk per note in results, a relevance floor so unrelated questions return nothing, and `max_tokens: 1024`.
-- `chat.js` error codes are prefix-based (`MISSING_KEY:`, `AUTH:`, `RATE:`, `NETWORK:`, `PROVIDER:`) and `describeAiError` turns them into copy. Keep that contract when adding failure paths.
+- `chat.js` streams SSE, retries rate limits/5xx/network twice with backoff, then tries the fallback model; it never restarts once text has been shown. Error codes are prefix-based (`MISSING_KEY:`, `AUTH:`, `RATE:`, `NETWORK:`, `PROVIDER:`) and `describeAiError` turns them into copy. Keep that contract when adding failure paths.
 - Reasoning models (`gpt-oss-*`) get `reasoning_effort: "low"` so the answer isn't squeezed out by thinking tokens.
 
 ## Conventions

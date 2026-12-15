@@ -1,3 +1,5 @@
+import { RELEVANCE_FLOOR } from "./config.js";
+
 const STOP_WORDS = new Set([
   "the", "a", "an", "and", "or", "but", "if", "then", "of", "to", "in", "on",
   "for", "with", "is", "are", "was", "were", "be", "been", "being", "it", "this",
@@ -34,7 +36,7 @@ export function rankChunks(
   query,
   queryVector,
   chunks,
-  { limit = 5, minSemantic = 0.22, minLexical = 0.5, perNote = 1 } = {},
+  { limit = 5, minSemantic = RELEVANCE_FLOOR, minLexical = 0.5, perNote = 1 } = {},
 ) {
   const queryTokens = tokenize(query);
   const queryTokenSet = new Set(queryTokens);
