@@ -144,7 +144,7 @@ evals/
 ## Deploy
 
 `npm run build` writes a static `dist/` — any host works. This repo deploys
-itself to GitHub Pages (`.github/workflows/pages.yml`) on every push to `master`:
+itself to GitHub Pages (`.github/workflows/pages.yml`) on every push to `main`:
 
 - `vite.config.js` builds with base `/recall/`, because a project site is served
   from a subpath; the dev server stays at the root. Set `BASE_PATH` to build for

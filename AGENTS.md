@@ -2,7 +2,7 @@
 
 Recall — single-page notes app that answers questions from your notes: React 19 + Vite 8, plain JavaScript, no backend. Notes live in `localStorage`; embeddings and the vector index live in IndexedDB; answers come from a user-supplied OpenAI-compatible endpoint. `README.md` is the project documentation; keep it current as features land.
 
-Next up: README media (a GIF of a real answer needs the owner's key) and pinning the repo. CI runs lint, tests, the eval and the build (`.github/workflows/ci.yml`); Pages deploys on every push to `master`. See the README roadmap and the root `TODO.md`.
+Next up: README media (a GIF of a real answer needs the owner's key) and pinning the repo. CI runs lint, tests, the eval and the build (`.github/workflows/ci.yml`); Pages deploys on every push to `main`. See the README roadmap and the root `TODO.md`.
 
 ## Commands
 
