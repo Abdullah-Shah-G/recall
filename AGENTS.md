@@ -20,7 +20,6 @@ Next up: pinning the repo (owner UI action) and keeping README in step. CI runs 
 - `src/index.css` is the design system: semantic tokens (`--color-page`, `--color-surface`, `--color-ink`, `--color-muted`, `--color-line`, `--color-accent`, …) mapped through `@theme inline`, plus `.btn-*`, `.field`, `.sheet`, `.icon-btn`, and `.page-enter` component classes. Prefer those over raw hex values.
 - Light and dark themes are CSS variables driven by `prefers-color-scheme`; there is no theme toggle.
 - Instrument Serif (display) and Instrument Sans (UI) load from Google Fonts in `index.html`; the system serif/sans are the offline fallback.
-- `src/App.css` is empty and unused.
 
 ## Architecture
 
