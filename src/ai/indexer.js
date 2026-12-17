@@ -82,7 +82,7 @@ async function embedAndStore(note, title, pieces, total) {
 }
 
 async function runSync(notes) {
-  emit({ state: "checking", message: "Checking the indexâ€¦", error: "" });
+  emit({ state: "checking", message: "Checking the index…", error: "" });
 
   const hashes = await getNoteHashes();
   const liveIds = new Set(notes.map((note) => note._id));
@@ -104,7 +104,7 @@ async function runSync(notes) {
     state: "indexing",
     done: 0,
     total: changed.length,
-    message: `Indexing ${changed.length} ${changed.length === 1 ? "note" : "notes"}â€¦`,
+    message: `Indexing ${changed.length} ${changed.length === 1 ? "note" : "notes"}…`,
   });
 
   for (const note of changed) {
@@ -117,7 +117,7 @@ async function runSync(notes) {
       continue;
     }
 
-    emit({ message: `Embedding â€œ${title}â€â€¦` });
+    emit({ message: `Embedding “${title}”…` });
     await embedAndStore(note, title, pieces, changed.length);
   }
 
