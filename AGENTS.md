@@ -1,8 +1,8 @@
 # AGENTS.md
 
-Recall — single-page notes app that answers questions from your notes: React 19 + Vite 8, plain JavaScript, no backend. Notes live in `localStorage`; embeddings and the vector index live in IndexedDB; answers come from a user-supplied OpenAI-compatible endpoint. `README.md` is the project documentation; keep it current as features land.
+Recall — single-page notes app that searches notes normally or answers questions from them: React 19 + Vite 8, plain JavaScript, no backend. Notes live in `localStorage`; embeddings and the vector index live in IndexedDB; answers come from a user-supplied OpenAI-compatible endpoint. `README.md` is the project documentation; keep it current as features land.
 
-Next up: README media (a GIF of a real answer needs the owner's key) and pinning the repo. CI runs lint, tests, the eval and the build (`.github/workflows/ci.yml`); Pages deploys on every push to `main`. See the README roadmap and the root `TODO.md`.
+Next up: pinning the repo (owner UI action) and keeping README in step. CI runs lint, tests, the eval and the build (`.github/workflows/ci.yml`); Pages deploys on every push to `main`. See the README roadmap and the root `TODO.md`.
 
 ## Commands
 
@@ -45,6 +45,7 @@ Next up: README media (a GIF of a real answer needs the owner's key) and pinning
 - The `src/ai` modules use explicit `.js` import extensions so Node can run the same files the app imports (the eval and the tests do). Keep that.
 - Indexing is incremental by content hash (`hashNote` includes the model id). `syncIndex` dedupes concurrent runs and returns the active promise; `rebuildIndex` clears first. Both are safe to call from components.
 - Indexing starts when `Ask` or `Settings` mounts, not at app boot — the model download is tens of megabytes and shouldn't happen on a first visit to the library.
+- The Ask page has two modes: `search` (plain keyword search) and `ai` (the pipeline above). The choice is remembered in `localStorage["recall.ask.mode"]`; it defaults to `ai` when a key exists, otherwise `search`. Normal search lives in `src/utils/searchNotes.js` (pure and unit-tested with `searchNotes.test.js`), never starts `syncIndex` or the embedding worker, and must stay that way — the sync effect is gated on `mode === "ai"`. Switching modes cancels any in-flight answer and clears the transient output.
 - `src/demo/demoNotes.js` holds the six sample notes, mirrored from `evals/cases.json` (a test fails if they drift). Their ids are stable (`demo-*`) and `demoNotesMissing` makes loading idempotent. `?demo=1` seeds before the first render in `main.jsx` — never in an effect, and never when the library already has notes; the empty states in `Paste` and `Ask` dispatch the same `loadDemoNotes` action.
 - In `saveNoteChunks`, delete the note's old chunks from the cursor's completion callback *before* putting new ones. Queueing puts alongside the cursor deletes erases them.
 - Stay within the free query budget: one chunk per note in results, a relevance floor so unrelated questions return nothing, and `max_tokens: 1024`.

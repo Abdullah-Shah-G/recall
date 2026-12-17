@@ -5,14 +5,14 @@
 A quiet place to keep the snippets, links, and thoughts worth keeping — and to ask
 for them back in plain language.
 
-Recall answers questions from your own notes. The retrieval runs in your browser,
+Recall searches your own notes, either as plain keyword search or as an AI answer
+written from the notes it finds. In AI mode the retrieval runs in your browser,
 the answer is written by the model you point it at, and every claim it makes is
 linked back to the note it came from.
 
 **[Try it live](https://abdullah-shah-g.github.io/recall/ask?demo=1)** — that link
-loads six sample notes, so you can ask a question straight away. Bring an API key;
-there is no server of mine in the middle. The rest of this file is how it is put
-together.
+loads six sample notes, so you can search them straight away or switch to AI mode
+to ask a question. AI answers need your own key; normal search does not.
 
 ![Asking the demo notes "Which host serves the backend half of my app?": the answer streams in with a numbered citation, the matching note is listed with its match score, and the citation opens that note](docs/demo.gif)
 
@@ -24,13 +24,19 @@ together.
 - Write and edit a note with a title and body.
 - Browse notes newest-first in a library, search titles and content.
 - Copy, share (Web Share with a clipboard fallback), and delete.
-- **Ask your notes**: a question gets a streamed answer with numbered citations
-  that open the source note, plus a "why this note" list with match scores.
+- **Normal search or AI answers**: the Ask page switches between a plain keyword
+  search (matching snippets, no API key, no model download) and AI mode, where a
+  question gets a streamed answer with numbered citations that open the source
+  note, plus a "why this note" list with match scores.
 - Token, latency, and source counts for every answer, kept in a local log.
 - Light and dark themes that follow your OS setting.
 - Everything persists in the browser — no account, no server, no database.
 
 ## How an answer is made
+
+The Ask page has two modes. **Normal search** stays on this device: it matches
+words across note titles and text and returns snippets, with no API key and no
+model download. **AI answer** runs the pipeline below and uses your key.
 
 ```text
 note saved ─► chunked ─► embedded (bge-small-en-v1.5, web worker) ─► IndexedDB
@@ -68,7 +74,8 @@ npm install
 npm run dev
 ```
 
-Open the URL Vite prints, write a note or two, then open **Settings** and paste a
+Open the URL Vite prints, write a note or two, then search the library. For AI
+answers, open **Settings** and paste a
 [Groq API key](https://console.groq.com/keys). Groq's default here is
 `openai/gpt-oss-120b`; any OpenAI-compatible base URL and model id works, so a
 local server or another provider is fine too.
@@ -136,13 +143,15 @@ src/
     Home.jsx             note editor (create + edit)
     Paste.jsx            library list, search, actions
     ViewPaste.jsx        single note view
-    Ask.jsx              question, streamed answer, citations, sources
+    Ask.jsx              normal / AI modes, streamed answer, citations, sources
     Settings.jsx         API key, local index controls, recent asks
   redux/                 pasteSlice (notes) + aiSlice (settings)
   demo/demoNotes.js      six sample notes for the demo, stable ids
   hooks/useAiStatus.js   index status + model download progress
   index.css              design tokens and component classes
-  utils/formatDate.js
+  utils/
+    searchNotes.js       plain keyword search with ranked snippets
+    formatDate.js
 evals/
   cases.json             notes, answerable questions, off-topic questions
   run.js                 retrieval eval, no API key needed
@@ -166,6 +175,7 @@ itself to GitHub Pages (`.github/workflows/pages.yml`) on every push to `main`:
 - [x] Notes library: create, edit, search, copy, share, delete
 - [x] Rename from Paste Notes to Recall
 - [x] Ask-your-notes: local embeddings, streamed answers, citations
+- [x] Normal keyword search mode alongside AI answers
 - [x] Token / latency / source logging
 - [x] Retry with backoff and fallback to a second model
 - [x] Retrieval eval with answerable and off-topic cases
@@ -177,11 +187,11 @@ itself to GitHub Pages (`.github/workflows/pages.yml`) on every push to `main`:
 
 - Notes are stored in `localStorage` under the `pastes` key. The key keeps its
   original name on purpose, so notes saved before the rename still load.
-- The embedding model and the vector index stay in your browser. Nothing is sent
-  anywhere to search.
-- When you ask a question, the text of the few notes used as sources goes to the
-  provider you configured, along with the question. That is the only network call
-  the app makes besides downloading the model.
+- Normal search never leaves the device. In AI mode, the embedding model and
+  the vector index stay in your browser; nothing is sent anywhere to retrieve.
+- When you ask a question in AI mode, the text of the few notes used as sources
+  goes to the provider you configured, along with the question. That is the only
+  network call the app makes besides downloading the model.
 - The API key sits in `localStorage` in plain text, like any browser-stored
   secret: fine for your own machine, not something to share. Clearing site data
   removes the key, the notes, and the index.
